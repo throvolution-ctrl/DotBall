@@ -1,7 +1,7 @@
-import DotBall from "./components/DotBall/DotBall";
+import Home from "./components/Home/Home";
 
 function App() {
-return <DotBall />;
+return <Home />;
 }
 
 export default App;

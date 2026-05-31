@@ -1,0 +1,21 @@
+.ss-section {
+width: 100%;
+display: flex;
+justify-content: center;
+
+padding:
+var(--space-2xl)
+var(--space-lg);
+}
+
+.ss-section__inner {
+width: 100%;
+max-width: var(--section-width);
+}
+
+.ss-section__title {
+margin: 0 0 var(--space-lg);
+
+font-size: var(--font-size-title);
+font-weight: 700;
+}

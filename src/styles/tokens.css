@@ -1,0 +1,47 @@
+:root {
+/* Colors */
+--color-bg: #070709;
+--color-surface: #111114;
+--color-surface-hover: #18181d;
+
+--color-text: #ffffff;
+--color-text-muted: rgba(255, 255, 255, 0.65);
+
+--color-border: rgba(255, 255, 255, 0.12);
+--color-border-hover: rgba(255, 255, 255, 0.28);
+
+--color-accent: #ffffff;
+
+/* Typography */
+--font-family-base:
+"Inter",
+"Segoe UI",
+sans-serif;
+
+--font-size-hero: clamp(3rem, 7vw, 5rem);
+--font-size-title: clamp(2rem, 5vw, 3rem);
+--font-size-subtitle: 1.25rem;
+--font-size-body: 1rem;
+--font-size-caption: 0.875rem;
+
+/* Spacing */
+--space-xs: 0.5rem;
+--space-sm: 0.75rem;
+--space-md: 1rem;
+--space-lg: 2rem;
+--space-xl: 4rem;
+--space-2xl: 6rem;
+
+/* Radius */
+--radius-sm: 6px;
+--radius-md: 10px;
+--radius-lg: 16px;
+
+/* Layout */
+--container-width: 1200px;
+--section-width: 1100px;
+
+/* Animation */
+--transition-fast: 150ms ease;
+--transition-normal: 250ms ease;
+}

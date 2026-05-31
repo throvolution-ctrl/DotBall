@@ -1,0 +1,46 @@
+.ss-button {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+
+padding: 0.875rem 1.5rem;
+
+border-radius: var(--radius-md);
+border: 1px solid var(--color-border);
+
+font-size: var(--font-size-body);
+font-weight: 600;
+
+cursor: pointer;
+
+transition:
+background var(--transition-fast),
+border-color var(--transition-fast),
+color var(--transition-fast);
+
+text-decoration: none;
+}
+
+.ss-button--primary {
+background: var(--color-text);
+color: var(--color-bg);
+}
+
+.ss-button--primary:hover {
+opacity: 0.9;
+}
+
+.ss-button--secondary {
+background: transparent;
+color: var(--color-text);
+}
+
+.ss-button--secondary:hover {
+border-color: var(--color-border-hover);
+}
+
+.ss-button:disabled,
+.ss-button--disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
