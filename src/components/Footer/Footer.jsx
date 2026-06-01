@@ -4,7 +4,7 @@ export default function Footer() {
 return (
 <footer className="ss-footer">
 <div className="ss-footer__inner">
-<div>SUPER☆STAR™</div>
+<a href="#top">SUPER☆STAR™</a>
 
 <a
 href="https://github.com"
@@ -14,7 +14,7 @@ rel="noopener noreferrer"
 GitHub
 </a>
 
-<div>DOTBALL</div>
+<a href="#play">DOTBALL</a>
 
 <div>v1.0</div>
 </div>

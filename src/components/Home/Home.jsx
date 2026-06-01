@@ -6,7 +6,7 @@ import Section from "../Section/Section";
 import Footer from "../Footer/Footer";
 import ProductCard from "../ProductCard/ProductCard";
 
-const DOTBALL_URL = "https://dot-ball-two.vercel.app";
+const DOTBALL_URL = "#play";
 
 export default function Home() {
 const [showQR, setShowQR] = useState(false);
