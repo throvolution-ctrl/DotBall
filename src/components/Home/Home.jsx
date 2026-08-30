@@ -51,21 +51,39 @@ onViewQR={() => setShowQR(true)}
 <div className="ss-qr-modal" onClick={() => setShowQR(false)}>
 <div
 className="ss-qr-modal__card"
+role="dialog"
+aria-modal="true"
+aria-labelledby="dotball-qr-title"
+aria-describedby="dotball-qr-status"
 onClick={(e) => e.stopPropagation()}
 >
 <button
 className="ss-qr-modal__close"
 type="button"
 onClick={() => setShowQR(false)}
+aria-label="Close DotBall QR status"
 >
 ×
 </button>
 
-<h2>DOTBALL QR</h2>
+<h2 id="dotball-qr-title">DOTBALL QR STATUS</h2>
 
-<p>
-QR asset will be added here after the landing page shell is stable.
+<p id="dotball-qr-status" className="ss-qr-modal__status">
+Current build notice: The Gateway QR Code is the primary active QR entry. A DotBall QR is not active here yet. Use PLAY NOW to enter DotBall.
 </p>
+
+<div className="ss-qr-modal__actions">
+<a className="ss-qr-modal__action" href={DOTBALL_URL}>
+PLAY NOW
+</a>
+<button
+className="ss-qr-modal__action ss-qr-modal__action--secondary"
+type="button"
+onClick={() => setShowQR(false)}
+>
+CLOSE
+</button>
+</div>
 </div>
 </div>
 )}
