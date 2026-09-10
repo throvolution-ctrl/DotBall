@@ -1,112 +1,115 @@
 .ss-home {
-min-height: 100vh;
-display: flex;
-flex-direction: column;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ss-home__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .ss-home main {
-flex: 1;
+  flex: 1;
 }
 
 .ss-hero {
-display: flex;
-justify-content: center;
-padding: var(--space-2xl) var(--space-lg);
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2xl) var(--space-lg);
 }
 
 .ss-hero__inner {
-width: 100%;
-max-width: var(--section-width);
-text-align: center;
+  width: 100%;
+  max-width: var(--section-width);
+  text-align: center;
 }
 
 .ss-hero__eyebrow {
-margin: 0 0 var(--space-md);
-color: var(--color-text-muted);
+  margin: 0 0 var(--space-md);
+  color: var(--color-text-muted);
 }
 
 .ss-hero__title {
-margin: 0 0 var(--space-lg);
-font-size: var(--font-size-hero);
-line-height: 1.1;
+  margin: 0 0 var(--space-lg);
+  font-size: var(--font-size-hero);
+  line-height: 1.1;
 }
-
 .ss-hero__description {
-margin: 0 auto var(--space-xl);
-max-width: 700px;
-color: var(--color-text-muted);
+  margin: 0 auto var(--space-xl);
+  max-width: 700px;
+  color: var(--color-text-muted);
 }
 
 .ss-hero__button {
-display: inline-block;
-padding: var(--space-md) var(--space-lg);
-border-radius: var(--radius-md);
-background: var(--color-text);
-color: var(--color-bg);
-font-weight: 600;
+  display: inline-block;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
 }
 
 .ss-qr-modal {
-position: fixed;
-inset: 0;
-display: flex;
-align-items: center;
-justify-content: center;
-background: rgba(0, 0, 0, 0.7);
-z-index: 1000;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
 }
-
 .ss-qr-modal__card {
-position: relative;
-width: min(90vw, 500px);
-padding: var(--space-xl);
-border-radius: var(--radius-lg);
-background: var(--color-surface);
+  position: relative;
+  width: min(90vw, 500px);
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .ss-qr-modal__close {
-position: absolute;
-top: 12px;
-right: 12px;
-background: transparent;
-border: none;
-color: var(--color-text);
-cursor: pointer;
-font-size: 1.5rem;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 1.5rem;
 }
 
 
 .ss-qr-modal__status {
-margin: 0 0 var(--space-lg);
-color: var(--color-text-muted);
+  margin: 0 0 var(--space-lg);
+  color: var(--color-text-muted);
 }
 
 .ss-qr-modal__actions {
-display: flex;
-gap: var(--space-md);
-flex-wrap: wrap;
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
 }
-
 .ss-qr-modal__action {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-padding: 0.75rem 1rem;
-border: 1px solid var(--color-border);
-border-radius: var(--radius-md);
-background: var(--color-text);
-color: var(--color-bg);
-font-weight: 600;
-cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .ss-qr-modal__action--secondary {
-background: transparent;
-color: var(--color-text);
+  background: transparent;
+  color: var(--color-text);
 }
 
 .ss-qr-modal__close:focus-visible,
 .ss-qr-modal__action:focus-visible {
-outline: 2px solid currentColor;
-outline-offset: 3px;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
