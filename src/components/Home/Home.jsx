@@ -72,7 +72,7 @@ export default function Home() {
 
   return (
     <div className="ss-home" id="top">
-      <div className="ss-home__content" inert={showQR ? "" : undefined}>
+      <div className="ss-home__content" inert={showQR}>
         <Nav />
 
         <main>
