@@ -40,6 +40,14 @@ MINIMAL: { maxTrails: 2 },
 const QUALITY_ORDER = ["HIGH", "MEDIUM", "LOW", "MINIMAL"];
 const TRAIL_INTERVAL = { 0: 3, 1: 1, 2: 2 };
 
+function isTextEntry(el) {
+return (
+!!el &&
+(el.isContentEditable ||
+["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))
+);
+}
+
 function sanitizeName(raw) {
 return raw.toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 12);
 }
@@ -1016,6 +1024,8 @@ return () => ro.disconnect();
 
 useEffect(() => {
 const onKey = (e) => {
+if (isTextEntry(e.target)) return;
+
 if (
 e.code === "Space" ||
 e.code === "Escape" ||
@@ -1032,11 +1042,6 @@ return () => window.removeEventListener("keydown", onKey);
 }, [togglePause]);
 
 useEffect(() => {
-const isTextEntry = (el) =>
-!!el &&
-(el.isContentEditable ||
-["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
-
 const clearKeys = () => {
 keysRef.current.left = false;
 keysRef.current.right = false;
