@@ -1,0 +1,80 @@
+name: W-18 isolated cross-browser verification
+on:
+  push:
+    branches: [w18-verification-v2]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'throvolution-ctrl/DotBall' && github.ref == 'refs/heads/w18-verification-v2' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Verify exact archive and prepare environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/w18-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$root/evidence"
+          git clone --quiet --no-checkout https://github.com/throvolution-ctrl/DotBall.git "$root/source"
+          git -C "$root/source" show "$GITHUB_SHA:w18/verification-kit-v2.zip" > "$root/kit.zip"
+          echo "7d81db2fb03cba6578b4206ac8f353d09e1e5378431983c5b8f9b18e63b8f2d7  $root/kit.zip" | sha256sum -c | tee "$root/evidence/kit-integrity.log"
+          unzip -t "$root/kit.zip" | tee -a "$root/evidence/kit-integrity.log"
+          unzip -q "$root/kit.zip" -d "$root/kit"
+          {
+            echo "Workflow commit: $GITHUB_SHA"
+            echo "Candidate: 9e24207fec6ec225b98d870a6337723ceaa6cf00"
+            echo "Candidate tree: c78b1b51086887ae02ee5c26c632175b9f00ef0c"
+            uname -a
+            node --version
+            npm --version
+            python3 --version
+            git --version
+          } | tee "$root/evidence/environment.txt"
+          python3 -m venv "$root/venv"
+          "$root/venv/bin/python" -m pip install playwright 2>&1 | tee "$root/evidence/pip-install.log"
+          "$root/venv/bin/python" -m pip freeze | tee -a "$root/evidence/environment.txt"
+      - name: Install engines and execute the unchanged verification kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/w18-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          export PATH="$root/venv/bin:$PATH"
+          install_rc=0
+          for engine in chromium firefox webkit; do
+            if python -m playwright install --with-deps "$engine" 2>&1 | tee "$root/evidence/install-$engine.log"; then
+              echo "$engine install PASS" | tee -a "$root/evidence/install-summary.txt"
+            else
+              echo "$engine install FAILED" | tee -a "$root/evidence/install-summary.txt"
+              install_rc=1
+            fi
+          done
+          test_rc=0
+          OUT="$root/evidence/results" ENGINES="chromium firefox webkit" bash "$root/kit/verify_candidate.sh" 2>&1 | tee "$root/evidence/runner.log" || test_rc=$?
+          printf 'install_rc=%s\ntest_rc=%s\n' "$install_rc" "$test_rc" | tee "$root/evidence/exit-status.txt"
+          if [ "$install_rc" -ne 0 ] || [ "$test_rc" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Require all 69 distinct engine-specific passing records
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/w18-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 - "$root/evidence/results" <<'PY' | tee "$root/evidence/result-validation.txt"
+          import json, pathlib, sys
+          directory = pathlib.Path(sys.argv[1])
+          for engine in ("chromium", "firefox", "webkit"):
+              records = json.loads((directory / f"xbrowser_{engine}.json").read_text())
+              if len(records) != 23 or len({r[0] for r in records}) != 23 or not all(r[1] is True for r in records):
+                  raise SystemExit(f"{engine}: required 23 distinct passing checks not satisfied")
+              print(f"{engine}: 23/23 distinct passing checks")
+          print("All 69 engine-specific records present and passing.")
+          PY
+      - name: Preserve evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: w18-verification-v2-evidence
+          path: ${{ runner.temp }}/w18-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: error
+          retention-days: 7
