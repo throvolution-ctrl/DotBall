@@ -14,6 +14,7 @@ const SPECTRUM = [
 const BALL_R = 14;
 const PADDLE_H = 10;
 const PADDLE_W_PCT = 0.22;
+const KEY_PADDLE_ARENAS_PER_SEC = 1.1; // keyboard paddle speed: arena widths per second
 const PADDLE_Y_OFF = 28;
 const INITIAL_SPEED = 4.2;
 const PERFECT_ZONE = 0.3;
@@ -298,6 +299,7 @@ const audioRef = useRef(null);
 const tickRef = useRef(null);
 const msgTimerRef = useRef(null);
 const replayRef = useRef({ inputs: [], frames: [] });
+const keysRef = useRef({ left: false, right: false });
 
 const performanceRef = useRef({
 stressMs: 0,
@@ -682,6 +684,18 @@ paddleX: g.paddleX,
 ballCount: g.balls.length,
 });
 
+const keyDir = (keysRef.current.right ? 1 : 0) - (keysRef.current.left ? 1 : 0);
+
+if (keyDir !== 0) {
+g.paddleX = Math.max(
+g.paddleW / 2 + 2,
+Math.min(
+g.arenaW - g.paddleW / 2 - 2,
+g.paddleX + keyDir * g.arenaW * KEY_PADDLE_ARENAS_PER_SEC * (dt / 60)
+)
+);
+}
+
 const paddleTop = g.arenaH - PADDLE_Y_OFF - PADDLE_H;
 const paddleLeft = g.paddleX - g.paddleW / 2;
 const paddleRight = g.paddleX + g.paddleW / 2;
@@ -1016,6 +1030,51 @@ window.addEventListener("keydown", onKey);
 
 return () => window.removeEventListener("keydown", onKey);
 }, [togglePause]);
+
+useEffect(() => {
+const isTextEntry = (el) =>
+!!el &&
+(el.isContentEditable ||
+["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
+
+const clearKeys = () => {
+keysRef.current.left = false;
+keysRef.current.right = false;
+};
+
+const onKeyDown = (e) => {
+if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+if (isTextEntry(e.target)) return;
+
+const g = gs.current;
+
+if (!g.alive) return;
+
+if (e.key === "ArrowLeft") keysRef.current.left = true;
+else keysRef.current.right = true;
+
+if (!g.paused) e.preventDefault();
+};
+
+const onKeyUp = (e) => {
+if (e.key === "ArrowLeft") keysRef.current.left = false;
+else if (e.key === "ArrowRight") keysRef.current.right = false;
+};
+
+window.addEventListener("keydown", onKeyDown);
+window.addEventListener("keyup", onKeyUp);
+window.addEventListener("blur", clearKeys);
+document.addEventListener("visibilitychange", clearKeys);
+
+return () => {
+window.removeEventListener("keydown", onKeyDown);
+window.removeEventListener("keyup", onKeyUp);
+window.removeEventListener("blur", clearKeys);
+document.removeEventListener("visibilitychange", clearKeys);
+clearKeys();
+};
+}, []);
 
 useEffect(() => {
 const onVisibility = () => {
