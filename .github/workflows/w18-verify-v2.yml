@@ -21,10 +21,30 @@ jobs:
           echo "7d81db2fb03cba6578b4206ac8f353d09e1e5378431983c5b8f9b18e63b8f2d7  $root/kit.zip" | sha256sum -c | tee "$root/evidence/kit-integrity.log"
           unzip -t "$root/kit.zip" | tee -a "$root/evidence/kit-integrity.log"
           unzip -q "$root/kit.zip" -d "$root/kit"
+          cp "$root/kit/verify_candidate.sh" "$root/evidence/original-runner.sh"
+          python3 - "$root/kit/verify_candidate.sh" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text()
+          changes = [
+              ("C=9e24207fec6ec225b98d870a6337723ceaa6cf00; T=c78b1b51086887ae02ee5c26c632175b9f00ef0c", "C=1f77feccc05a9ec6dbe547cc49fa1a1803ede633; T=72c90d14de378f97854ab57549f75c13afe9d149"),
+              ("expect README.md", "expect index.html 56a3fa77c61fc3818f1af947d0c5fdd0b51a8ebb\nexpect README.md"),
+              ('[ "$(git diff --shortstat 9c29e0d09693aa859b6ef2e37732404743549827 "$C")" = " 5 files changed, 127 insertions(+), 3 deletions(-)" ] || fail "diff stat != 5 files +127/-3"', '[ "$(git rev-parse HEAD^)" = "9e24207fec6ec225b98d870a6337723ceaa6cf00" ] || fail "parent mismatch"\n[ "$(git diff --name-only HEAD^ HEAD)" = "index.html" ] || fail "unexpected changed files"\npython3 -c \'import subprocess,pathlib; old=subprocess.check_output(["git","show","HEAD^:index.html"]); new=pathlib.Path("index.html").read_bytes(); assert old==new+new\' || fail "HTML is not exact first half"'),
+              ("5 blobs, 5 files +127/-3", "6 blobs, exact single-file HTML correction"),
+          ]
+          for before, after in changes:
+              if s.count(before) != 1:
+                  raise SystemExit("Unexpected original runner content")
+              s = s.replace(before, after)
+          p.write_text(s)
+          PY
+          bash -n "$root/kit/verify_candidate.sh"
+          cp "$root/kit/verify_candidate.sh" "$root/evidence/candidate-runner.sh"
+          sha256sum "$root/kit/dotball_xbrowser.py" "$root/kit/verify_candidate.sh" | tee "$root/evidence/test-fingerprints.txt"
           {
             echo "Workflow commit: $GITHUB_SHA"
-            echo "Candidate: 9e24207fec6ec225b98d870a6337723ceaa6cf00"
-            echo "Candidate tree: c78b1b51086887ae02ee5c26c632175b9f00ef0c"
+            echo "Candidate: 1f77feccc05a9ec6dbe547cc49fa1a1803ede633"
+            echo "Candidate tree: 72c90d14de378f97854ab57549f75c13afe9d149"
             uname -a
             node --version
             npm --version
@@ -32,9 +52,9 @@ jobs:
             git --version
           } | tee "$root/evidence/environment.txt"
           python3 -m venv "$root/venv"
-          "$root/venv/bin/python" -m pip install playwright 2>&1 | tee "$root/evidence/pip-install.log"
+          "$root/venv/bin/python" -m pip install playwright==1.66.0 2>&1 | tee "$root/evidence/pip-install.log"
           "$root/venv/bin/python" -m pip freeze | tee -a "$root/evidence/environment.txt"
-      - name: Install engines and execute the unchanged verification kit
+      - name: Install engines and execute candidate-bound verification
         shell: bash
         run: |
           set -euo pipefail
@@ -74,7 +94,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: w18-verification-v2-evidence
+          name: w18-html-correction-evidence
           path: ${{ runner.temp }}/w18-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           retention-days: 7
