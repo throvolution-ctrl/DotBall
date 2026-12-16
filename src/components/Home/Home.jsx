@@ -48,6 +48,39 @@ export default function Home() {
       if (event.key === "Escape") {
         event.preventDefault();
         closeQR();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const dialog = qrDialogRef.current;
+      if (!dialog) return;
+
+      // Keep Tab / Shift+Tab inside the open dialog (first <-> last control).
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      );
+      const active = document.activeElement;
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey) {
+        if (active === first || active === dialog || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
