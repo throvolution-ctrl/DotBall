@@ -9,6 +9,14 @@ body,
 #root {
 width: 100%;
 height: 100%;
+}
+
+/* Gameplay-only interaction protections. The "db-playing" class is set on
+   <html> by App.jsx only while the game (#play) is mounted, so the landing
+   page keeps normal scrolling and touch behavior. */
+html.db-playing,
+html.db-playing body,
+html.db-playing #root {
 overflow: hidden;
 overscroll-behavior: none;
 touch-action: none;

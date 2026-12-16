@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Home from "./components/Home/Home";
 import DotBall from "./components/DotBall/DotBall";
 
@@ -17,7 +17,20 @@ window.removeEventListener("hashchange", handleHashChange);
 };
 }, []);
 
-if (hash === "#play") {
+const isPlaying = hash === "#play";
+
+// Gameplay-only touch/scroll protections (see index.css). Added while the game
+// is shown and always removed when leaving it or unmounting.
+useLayoutEffect(() => {
+if (!isPlaying) return undefined;
+
+const root = document.documentElement;
+root.classList.add("db-playing");
+
+return () => root.classList.remove("db-playing");
+}, [isPlaying]);
+
+if (isPlaying) {
 return <DotBall />;
 }
 
